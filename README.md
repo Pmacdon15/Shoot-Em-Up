@@ -32,6 +32,7 @@
 
 ## Database
 -The game uses a database hosted on Azure to store and retrieve the top scores
+- The connection string is not stored in the repository. Set the `SHOOT_EM_UP_CONNECTION_STRING` environment variable (or fill in the connection string in your local `App.config`, without committing it) to enable top scores. Without it the game still runs, but scores are not saved or shown.
 
 ## License
 This project is licensed under the MIT License.

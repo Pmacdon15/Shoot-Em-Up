@@ -33,11 +33,8 @@ namespace Shoot_Em_Up
     public partial class TopScores : Form
     {
         string currentDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        string connectionString="";
+        string? connectionString;
 
-
-        //ConfigurationManager.AppSettings["connectionString"];
-            //"Server=tcp:bowvalleycollege.database.windows.net,1433;Initial Catalog=bvc;Persist Security Info=False;User ID=default;Password=wohKot-8vikne-diskax;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
         //string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=DbTopScores;Connect Timeout=30";
 
         //string connectionString = "Data Source=(localdb)\\ProjectModels;;Integrated Security=True;Connect Timeout=30;Encrypt=False;Trust Server Certificate=False;Application Intent=ReadWrite;Multi Subnet Failover=False";
@@ -48,20 +45,24 @@ namespace Shoot_Em_Up
 
         private void TopScores_Load(object sender, EventArgs e)
         {
-            connectionString = ConfigurationManager.ConnectionStrings["Shoot_Em_Up.Properties.Settings.connectionString"].ConnectionString;
+            connectionString = Database.GetConnectionString();
 
             List<PlayerScore> list = new List<PlayerScore>();
 
             try
             {
+                if (connectionString == null)
+                {
+                    throw new InvalidOperationException("Top scores database is not configured. Set " + Database.ConnectionStringEnvVar + ".");
+                }
 
-                SqlConnection con = new SqlConnection(connectionString);
+                using SqlConnection con = new SqlConnection(connectionString);
                 con.Open();
 
                 string Query = "SELECT TOP (5) * FROM TopScores ORDER BY Score DESC ";
 
-                SqlCommand cmd = new SqlCommand(Query, con);
-                SqlDataReader reader = cmd.ExecuteReader();
+                using SqlCommand cmd = new SqlCommand(Query, con);
+                using SqlDataReader reader = cmd.ExecuteReader();
 
                 int i = 0;
                 while (reader.Read())
@@ -124,12 +125,17 @@ namespace Shoot_Em_Up
             try
             {
 
-                SqlConnection con = new SqlConnection(connectionString);
+                if (connectionString == null)
+                {
+                    throw new InvalidOperationException("Top scores database is not configured. Set " + Database.ConnectionStringEnvVar + ".");
+                }
+
+                using SqlConnection con = new SqlConnection(connectionString);
                 con.Open();
 
                 string Query = "DELETE FROM TopScores";
 
-                SqlCommand cmd = new SqlCommand(Query, con);
+                using SqlCommand cmd = new SqlCommand(Query, con);
                 cmd.ExecuteNonQuery();
                 con.Close();
 
