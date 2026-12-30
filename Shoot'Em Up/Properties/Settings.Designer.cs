@@ -26,9 +26,7 @@ namespace Shoot_Em_Up.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("\"Server=tcp:bowvalleycollege.database.windows.net,1433;Initial Catalog=bvc;Persis" +
-            "t Security Info=False;User ID=default;Password=7|RB2tcYu6E:;MultipleActiveResult" +
-            "Sets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30")]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string connectionString {
             get {
                 return ((string)(this["connectionString"]));

@@ -405,17 +405,24 @@ namespace Shoot_Em_Up
         }
         public void SaveScore(string playerName, int score)
         {
-            string connectionString = ConfigurationManager.ConnectionStrings["Shoot_Em_Up.Properties.Settings.connectionString"].ConnectionString;
+            string? connectionString = Database.GetConnectionString();
+            if (connectionString == null)
+            {
+                Console.WriteLine("Top scores database is not configured. Set " + Database.ConnectionStringEnvVar + ".");
+                return;
+            }
+
             try
             {
 
-                SqlConnection con = new SqlConnection(connectionString);
+                using SqlConnection con = new SqlConnection(connectionString);
                 con.Open();
 
-                string Query = "INSERT INTO TopScores (PlayerName, Score) " +
-                    "VALUES ('" + playerName + "', " + score + ");";
+                string Query = "INSERT INTO TopScores (PlayerName, Score) VALUES (@PlayerName, @Score);";
 
-                SqlCommand cmd = new SqlCommand(Query, con);
+                using SqlCommand cmd = new SqlCommand(Query, con);
+                cmd.Parameters.AddWithValue("@PlayerName", playerName);
+                cmd.Parameters.AddWithValue("@Score", score);
                 cmd.ExecuteNonQuery();
 
                 con.Close();
